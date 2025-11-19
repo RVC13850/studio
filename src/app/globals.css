@@ -86,37 +86,3 @@ body {
     @apply bg-background text-foreground;
   }
 }
-
-/* Book Reader Styles */
-@layer components {
-  .book-container {
-    perspective: 2500px;
-  }
-  .book {
-    transform-style: preserve-3d;
-    transition: transform 0.5s;
-  }
-  .page {
-    backface-visibility: hidden;
-    transform-origin: left center;
-    transition: transform 1s ease, box-shadow 0.5s ease;
-  }
-  .page.flipped {
-    transform: rotateY(-180deg);
-    box-shadow: 10px 10px 20px rgba(0,0,0,0.2), inset 20px 0 50px rgba(0,0,0,0.15);
-  }
-  .page-back {
-    transform: rotateY(180deg);
-  }
-  .book-content-page {
-    @apply prose dark:prose-invert prose-sm sm:prose-base max-w-none;
-    column-fill: auto;
-    height: 100%;
-    padding: 2rem;
-  }
-  @media (min-width: 768px) {
-    .book-content-page {
-      column-count: 1;
-    }
-  }
-}
