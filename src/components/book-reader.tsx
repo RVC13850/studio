@@ -64,10 +64,12 @@ export function BookReader({ content }: { content: string }) {
       
       // Try to break at a space
       let splitIndex = bestFit;
-      const chunk = remainingContent.substring(0, splitIndex);
-      const lastSpace = chunk.lastIndexOf(' ');
-      if (lastSpace > 0 && splitIndex < remainingContent.length) {
-          splitIndex = lastSpace + 1;
+      if (splitIndex < remainingContent.length) {
+        const chunk = remainingContent.substring(0, splitIndex);
+        const lastSpace = chunk.lastIndexOf(' ');
+        if (lastSpace > 0) {
+            splitIndex = lastSpace + 1;
+        }
       }
       
       newPages.push({ content: remainingContent.substring(0, splitIndex).trim() });
@@ -108,20 +110,34 @@ export function BookReader({ content }: { content: string }) {
   useHotkeys('arrow-left', () => api?.scrollPrev(), [api]);
 
 
-  if (!isClient || pages.length === 0) {
+  if (!isClient) {
     return (
       <>
-        {/* Hidden measurement container */}
-        <div className="fixed opacity-0 pointer-events-none w-full max-w-[900px]">
-            <div ref={paginatorRef} className="book-content-page h-[80vh] overflow-hidden">
+        <div className="fixed -z-10 opacity-0 pointer-events-none w-full max-w-xl h-[80vh]">
+            <div ref={paginatorRef} className="book-content-page h-full overflow-y-hidden">
                 <div ref={contentRef} />
             </div>
         </div>
 
-        <div className="flex justify-center items-center h-96">
+        <div className="flex justify-center items-center h-[80vh]">
           <p>Loading book...</p>
         </div>
       </>
+    );
+  }
+
+  if (pages.length === 0) {
+     return (
+        <>
+            <div className="fixed -z-10 opacity-0 pointer-events-none w-full max-w-xl h-[80vh]">
+                <div ref={paginatorRef} className="book-content-page h-full overflow-y-hidden">
+                    <div ref={contentRef} />
+                </div>
+            </div>
+            <div className="flex justify-center items-center h-[80vh]">
+                <p>Loading book...</p>
+            </div>
+        </>
     );
   }
 
@@ -135,7 +151,7 @@ export function BookReader({ content }: { content: string }) {
             <CarouselItem key={i} className="basis-full">
               <div className="book p-4">
                   <div className="page relative">
-                      <Card className="h-[80vh] overflow-hidden">
+                      <Card className="h-[80vh] overflow-auto">
                           <div className="book-content-page">
                               {page.content}
                           </div>
@@ -145,14 +161,14 @@ export function BookReader({ content }: { content: string }) {
             </CarouselItem>
           ))}
         </CarouselContent>
+        <div className="flex justify-center items-center gap-4 mt-4">
+            <CarouselPrevious />
+            <span className="text-sm text-muted-foreground">
+            Page {pages.length > 0 ? currentPage + 1 : 0} of {pages.length}
+            </span>
+            <CarouselNext />
+        </div>
       </Carousel>
-      <div className="flex justify-center items-center gap-4 mt-4">
-        <CarouselPrevious />
-        <span className="text-sm text-muted-foreground">
-          Page {currentPage + 1} of {pages.length}
-        </span>
-        <CarouselNext />
-      </div>
     </div>
   );
 }
