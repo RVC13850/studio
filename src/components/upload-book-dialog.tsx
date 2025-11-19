@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Upload, FileText, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { type Book } from '@/lib/books';
+import { useRouter } from 'next/navigation';
 
 export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Book) => void }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -26,6 +27,7 @@ export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Bo
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -75,7 +77,8 @@ export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Bo
         author,
         description: 'A newly uploaded book.',
         coverImageId: 'new-book-cover', // default cover
-        chapters: 0, // could be calculated on the server
+        chapters: 0,
+        isUploaded: true,
       };
 
       onBookUploaded(newBook);
@@ -85,6 +88,8 @@ export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Bo
         description: `"${title}" has been added to your library.`,
       });
       
+      router.push(`/books/${result.slug}`);
+
       // Reset form and close dialog
       setFile(null);
       setTitle('');

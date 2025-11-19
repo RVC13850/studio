@@ -9,28 +9,49 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuAction,
   SidebarProvider,
   SidebarTrigger,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { type Book } from '@/lib/books';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from './logo';
-import { Library, Book as BookIcon } from 'lucide-react';
+import { Library, Book as BookIcon, Trash2 } from 'lucide-react';
 import { UploadBookDialog } from './upload-book-dialog';
 
-
 export function MainLayoutClient({
-    children,
-    books,
-    onBookUploaded,
-  }: {
-    children: React.ReactNode;
-    books: Book[];
-    onBookUploaded: (book: Book) => void;
-  }) {
+  children,
+  books,
+  onBookUploaded,
+  onBookDeleted,
+}: {
+  children: React.ReactNode;
+  books: Book[];
+  onBookUploaded: (book: Book) => void;
+  onBookDeleted: (slug: string) => void;
+}) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleDelete = async (slug: string) => {
+    try {
+      const response = await fetch(`/api/books/${slug}`, {
+        method: 'DELETE',
+      });
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to delete book.');
+      }
+      onBookDeleted(slug);
+      if (pathname === `/books/${slug}`) {
+        router.push('/');
+      }
+    } catch (error) {
+      console.error('Failed to delete book:', error);
+    }
+  };
 
   return (
     <SidebarProvider>
@@ -70,6 +91,15 @@ export function MainLayoutClient({
                     <span>{book.title}</span>
                   </Link>
                 </SidebarMenuButton>
+                {book.isUploaded && (
+                  <SidebarMenuAction
+                    showOnHover
+                    onClick={() => handleDelete(book.slug)}
+                    aria-label="Delete book"
+                  >
+                    <Trash2 />
+                  </SidebarMenuAction>
+                )}
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -77,12 +107,12 @@ export function MainLayoutClient({
       </Sidebar>
       <SidebarInset>
         <div className="p-4 md:p-6 lg:p-8">
-            <div className="md:hidden mb-4">
-                <SidebarTrigger />
-            </div>
-            {children}
+          <div className="md:hidden mb-4">
+            <SidebarTrigger />
+          </div>
+          {children}
         </div>
-        </SidebarInset>
+      </SidebarInset>
     </SidebarProvider>
   );
 }

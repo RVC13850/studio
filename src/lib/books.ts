@@ -7,6 +7,7 @@ export type Book = {
   coverImageId: string;
   chapters: number;
   description: string;
+  isUploaded?: boolean;
 };
 
 // This will be treated as a mutable in-memory store.
@@ -18,6 +19,7 @@ let booksData: Book[] = [
     coverImageId: 'cosmic-acorn-cover',
     chapters: 6,
     description: 'An exploration of the diverse ecosystems and fascinating creatures that inhabit our oceans.',
+    isUploaded: false,
   },
   {
     slug: 'pride-and-prejudice',
@@ -26,6 +28,7 @@ let booksData: Book[] = [
     coverImageId: 'great-gruyere-cover',
     chapters: 6,
     description: 'From its academic origins to the social media titans, a history of the technology that changed the world.',
+    isUploaded: false,
   },
   {
     slug: 'the-azure-abyss',
@@ -34,6 +37,7 @@ let booksData: Book[] = [
     coverImageId: 'azure-abyss-cover',
     chapters: 6,
     description: 'A comparative study of Earth\'s deep oceans and the potential liquid oceans of exoplanets and moons.',
+    isUploaded: false,
   },
   {
     slug: 'celestial-symphony',
@@ -42,6 +46,7 @@ let booksData: Book[] = [
     coverImageId: 'celestial-symphony-cover',
     chapters: 6,
     description: 'An exploration into the fundamental forces and structures that govern our universe, from planets to galaxies.',
+    isUploaded: false,
   },
   {
     slug: 'newtonian-motion',
@@ -50,6 +55,7 @@ let booksData: Book[] = [
     coverImageId: 'newtonian-motion-cover',
     chapters: 6,
     description: 'A clear and concise explanation of the fundamental laws of motion that govern our everyday world.',
+    isUploaded: false,
   }
 ];
 
@@ -58,6 +64,7 @@ export function getBooks(): Book[] {
   if ((getBooks as any)._books) {
     return (getBooks as any)._books;
   }
+  (getBooks as any)._books = booksData;
   return booksData;
 }
 
