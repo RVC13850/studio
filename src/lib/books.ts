@@ -13,19 +13,19 @@ export type Book = {
 let booksData: Book[] = [
   {
     slug: 'frankenstein',
-    title: 'The Cosmic Acorn',
-    author: 'A.I. Generated',
+    title: 'The Silent Kingdom: A Journey into Marine Biology',
+    author: 'Dr. Anya Sharma',
     coverImageId: 'cosmic-acorn-cover',
     chapters: 6,
-    description: 'A hyper-dimensional squirrel and his jam sidekick explore the galaxy.',
+    description: 'An exploration of the diverse ecosystems and fascinating creatures that inhabit our oceans.',
   },
   {
     slug: 'pride-and-prejudice',
-    title: 'The Case of the Great Gruyere',
-    author: 'A.I. Generated',
+    title: 'The Digital Frontier: A History of the World Wide Web',
+    author: 'Prof. Ken Jennings',
     coverImageId: 'great-gruyere-cover',
     chapters: 6,
-    description: 'A hardboiled mouse detective tackles his cheesiest case yet.',
+    description: 'From its academic origins to the social media titans, a history of the technology that changed the world.',
   },
   {
     slug: 'the-azure-abyss',
@@ -37,19 +37,19 @@ let booksData: Book[] = [
   },
   {
     slug: 'celestial-symphony',
-    title: 'Celestial Symphony: The Physics of Astrological Harmonics',
+    title: 'Celestial Symphony: The Physics of the Cosmos',
     author: 'Dr. Alistair Finch',
     coverImageId: 'celestial-symphony-cover',
     chapters: 6,
-    description: 'An exploration into the mathematical patterns of the cosmos and their theoretical intersection with astrological principles.',
+    description: 'An exploration into the fundamental forces and structures that govern our universe, from planets to galaxies.',
   },
   {
     slug: 'newtonian-motion',
-    title: 'Principia Mathematica II: The Quantum Boogaloo',
-    author: 'Sir Isaac Newton Jr.',
+    title: 'The Clockwork Universe: An Introduction to Newtonian Motion',
+    author: 'Dr. Eleanor Vance',
     coverImageId: 'newtonian-motion-cover',
     chapters: 6,
-    description: 'A modern, slightly absurd take on the fundamental laws that govern the universe.',
+    description: 'A clear and concise explanation of the fundamental laws of motion that govern our everyday world.',
   }
 ];
 

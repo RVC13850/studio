@@ -2,15 +2,15 @@
   "placeholderImages": [
     {
       "id": "cosmic-acorn-cover",
-      "description": "The cover of the book The Cosmic Acorn.",
-      "imageUrl": "https://images.unsplash.com/photo-1582310154385-86f34eb8b372?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzcXVpcnJlbCUyMHNwYWNlfGVufDB8fHx8MTc2MzUyMTM2N3ww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "squirrel space"
+      "description": "The cover of the book The Silent Kingdom.",
+      "imageUrl": "https://images.unsplash.com/photo-1439405326853-58f27242d530?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxvY2VhbiUyMHVண்டdGVyd2F0ZXJ8ZW58MHx8fHwxNzYzNTI1NjYzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "underwater coral"
     },
     {
       "id": "great-gruyere-cover",
-      "description": "The cover of the book The Case of the Great Gruyere.",
-      "imageUrl": "https://images.unsplash.com/photo-1676445353365-fabea429f2ae?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxtb3VzZSUyMGRldGVjdGl2ZXxlbnwwfHx8fDE3NjM1MjEzNjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "mouse detective"
+      "description": "The cover of the book The Digital Frontier.",
+      "imageUrl": "https://images.unsplash.com/photo-1518770660439-4636190af475?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb2RlfGVufDB8fHx8MTc2MzUyMTM2N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "code computer"
     },
     {
       "id": "azure-abyss-cover",
@@ -26,7 +26,7 @@
     },
     {
       "id": "newtonian-motion-cover",
-      "description": "The cover of the book Principia Mathematica II: The Quantum Boogaloo.",
+      "description": "The cover of the book The Clockwork Universe.",
       "imageUrl": "https://images.unsplash.com/photo-1564053427183-024441009518?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhcHBsZSUyMGZhbGxpbmcuJTIwZ3Jhdml0eXxlbnwwfHx8fDE3NjM1MjU3MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "apple gravity"
     },
