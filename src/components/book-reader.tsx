@@ -36,7 +36,7 @@ export function BookReader({ content }: { content: string }) {
     const columnHeight = column.clientHeight;
     if (columnHeight === 0) {
       // Retry if dimensions aren't ready
-      setTimeout(paginate, 50);
+      setTimeout(paginate, 100);
       return;
     }
 
@@ -46,7 +46,6 @@ export function BookReader({ content }: { content: string }) {
     while (remainingContent.length > 0) {
       contentEl.textContent = remainingContent;
       
-      // If content fits on one page, we're done
       if (contentEl.scrollHeight <= columnHeight) {
         newPages.push({ content: remainingContent });
         break;
@@ -77,24 +76,36 @@ export function BookReader({ content }: { content: string }) {
         const lastNewline = chunk.lastIndexOf('\n');
         const breakPoint = Math.max(lastSpace, lastNewline);
         
-        // Only break at word boundary if we're not too far back
-        if (breakPoint > splitIndex * 0.8) {
-          splitIndex = breakPoint + 1;
+        if (breakPoint > -1 && splitIndex - breakPoint < 100) {
+           splitIndex = breakPoint + 1;
         }
       }
 
-      // Prevent infinite loop with very small pages
-      if (splitIndex === 0) {
-        splitIndex = Math.min(100, remainingContent.length);
+      if (splitIndex === 0 && remainingContent.length > 0) {
+        // If we can't fit anything, force a split to avoid an infinite loop
+        splitIndex = 1;
+        let tempContent = remainingContent.substring(0, splitIndex);
+        contentEl.textContent = tempContent;
+        while(contentEl.scrollHeight > columnHeight && splitIndex > 1) {
+            splitIndex--;
+            tempContent = remainingContent.substring(0, splitIndex);
+            contentEl.textContent = tempContent;
+        }
+        if (splitIndex === 0) splitIndex = 1; // Failsafe
       }
 
-      newPages.push({ content: remainingContent.substring(0, splitIndex) });
-      remainingContent = remainingContent.substring(splitIndex).trim();
-    }
 
-    setPages(newPages.length > 0 ? newPages : [{ content }]);
+      newPages.push({ content: remainingContent.substring(0, splitIndex) });
+      remainingContent = remainingContent.substring(splitIndex);
+    }
+    
+    // Clear the measuring element
+    contentEl.textContent = "";
+
+    setPages(newPages.length > 0 ? newPages : [{ content: 'This book appears to be empty.' }]);
     contentCache.current = content;
   }, [content]);
+
 
   useEffect(() => {
     setIsClient(true);
@@ -103,12 +114,11 @@ export function BookReader({ content }: { content: string }) {
   useEffect(() => {
     if (!isClient) return;
     
-    // Only repaginate if content actually changed
     if (contentCache.current === content && pages.length > 0) return;
 
     const timer = setTimeout(paginate, 100);
     const handleResize = () => {
-      contentCache.current = ''; // Force repagination on resize
+      contentCache.current = ''; 
       paginate();
     };
 
@@ -139,9 +149,8 @@ export function BookReader({ content }: { content: string }) {
   if (!isClient || pages.length === 0) {
     return (
       <>
-        {/* Hidden container for pagination measurement - must be in the DOM to measure */}
-        <div ref={paginatorRef} className="fixed top-0 left-[-9999px] w-[50vw] p-8 box-border">
-          <div ref={columnRef} className="h-[calc(80vh-4rem)] overflow-hidden book-content-page !p-0">
+        <div ref={paginatorRef} aria-hidden="true" className="fixed top-0 left-[-9999px] opacity-0 pointer-events-none">
+          <div ref={columnRef} className="h-[calc(80vh-4rem)] w-[calc(50vw-4rem)] md:w-[calc(50vw-5rem)] lg:w-[calc(50vw-6rem)] book-content-page !p-0">
              <div className="content-to-paginate whitespace-pre-wrap" />
           </div>
         </div>
@@ -156,11 +165,10 @@ export function BookReader({ content }: { content: string }) {
 
   return (
     <>
-      {/* Hidden container for pagination measurement */}
-       <div ref={paginatorRef} className="fixed top-0 left-[-9999px] w-[50vw] p-8 box-border">
-         <div ref={columnRef} className="h-[calc(80vh-4rem)] overflow-hidden book-content-page !p-0">
-           <div className="content-to-paginate whitespace-pre-wrap" />
-         </div>
+      <div ref={paginatorRef} aria-hidden="true" className="fixed top-0 left-[-9999px] opacity-0 pointer-events-none">
+          <div ref={columnRef} className="h-[calc(80vh-8rem)] w-[calc(50vw-4rem)] md:w-[calc(50vw-5rem)] lg:w-[calc(50vw-6rem)] book-content-page !p-0">
+             <div className="content-to-paginate whitespace-pre-wrap" />
+          </div>
        </div>
 
       <div className="w-full book-container">
@@ -174,8 +182,8 @@ export function BookReader({ content }: { content: string }) {
                   index > 0 && "md:border-l border-border"
                 )}
               >
-                <div className="bg-card text-card-foreground shadow-lg h-[80vh] overflow-y-auto">
-                  <div className="book-content-page whitespace-pre-wrap p-8">
+                <div className="bg-card text-card-foreground shadow-lg h-[80vh] overflow-hidden">
+                  <div className="book-content-page whitespace-pre-wrap p-8 md:p-10 lg:p-12">
                     {page.content}
                   </div>
                 </div>
