@@ -7,3 +7,19 @@ Our journey begins in the familiar depths of Earth's oceans, the cradle of life 
 Chapter 2: The Cryosphere and the Cosmos
 
 Planets are not limited to liquid water oceans. This chapter explores the "cryosphere"—the realm of ice. From the polar caps of Mars, composed of both water and carbon dioxide ice, to the methane glaciers of Pluto, we'll see how frozen volatiles shape planetary landscapes. We will discuss the concept of "ice giants" like Uranus and Neptune, whose massive slushy mantles of water, ammonia, and methane ices behave in ways that challenge our understanding of planetary interiors. These frozen worlds are not dead, but dynamic systems with their own unique geology and potential for surprising discoveries.
+
+Chapter 3: The Gas Giants and their Liquid Hearts
+
+Jupiter and Saturn, the titans of our solar system, have no solid surface to stand on. This chapter plunges into their swirling atmospheres, which grow denser and hotter with depth until they transition into vast oceans of liquid metallic hydrogen. We will explore the bizarre properties of this exotic substance, which generates the planets' immense magnetic fields. We'll also examine the "weather" on these worlds, including the Great Red Spot, a storm larger than Earth that has raged for centuries, and the hexagonal storm at Saturn's north pole.
+
+Chapter 4: The Methane Seas of Titan
+
+Saturn's largest moon, Titan, is a world shrouded in a thick, nitrogen-rich atmosphere. But beneath the orange haze lies a landscape that is eerily familiar, yet profoundly alien. This chapter explores the rivers, lakes, and seas of liquid methane and ethane that dot Titan's surface. We'll discuss the Huygens probe's historic landing and the images it sent back of a world with a complete liquid cycle, analogous to Earth's water cycle, but with hydrocarbons. Could a form of life exist in these frigid, oily seas?
+
+Chapter 5: Super-Earths and Water Worlds
+
+The search for exoplanets has revealed a new class of planet: "Super-Earths," worlds more massive than Earth but smaller than Neptune. Many of these are predicted to be "water worlds," planets completely covered by a single, globe-spanning ocean hundreds of kilometers deep. This chapter explores the theoretical models of such worlds. We'll discuss the potential for high-pressure ice phases to form at the bottom of these oceans and the implications for geology and the potential for life.
+
+Chapter 6: The Galactic Habitable Zone
+
+Where in the galaxy are we most likely to find these water-rich worlds? This chapter introduces the concept of the Galactic Habitable Zone (GHZ), a region in the Milky Way where conditions are considered most favorable for the development of life. We'll discuss the factors that define the GHZ, including the density of stars, the frequency of supernovae, and the abundance of heavy elements. Our own solar system sits within this zone, but as we discover more exoplanets, we are refining our understanding of where to look for the next "pale blue dot."

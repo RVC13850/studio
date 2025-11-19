@@ -1,83 +1,36 @@
 'use client';
 
-import * as React from 'react';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarProvider,
-  SidebarTrigger,
-  SidebarSeparator,
-} from '@/components/ui/sidebar';
-import Link from 'next/link';
+import { MainLayoutClient } from './main-layout-client';
 import { getBooks, type Book } from '@/lib/books';
+import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { Logo } from './logo';
-import { Library, Book as BookIcon, Upload } from 'lucide-react';
-import { Button } from './ui/button';
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
-  const books = getBooks();
+  const [books, setBooks] = useState<Book[]>([]);
   const pathname = usePathname();
 
-  return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <Logo />
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === '/'}
-                tooltip="Home"
-              >
-                <Link href="/">
-                  <Library />
-                  <span>Library Home</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-          <SidebarSeparator />
-          <div className="p-2">
-            <Button className="w-full" variant="outline" disabled>
-              <Upload className="mr-2" />
-              Upload Book
-            </Button>
-          </div>
-          <SidebarMenu>
-            {books.map((book) => (
-              <SidebarMenuItem key={book.slug}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === `/books/${book.slug}`}
-                  tooltip={book.title}
-                >
-                  <Link href={`/books/${book.slug}`}>
-                    <BookIcon />
-                    <span>{book.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <div className="p-4 md:p-6 lg:p-8">
-            <div className="md:hidden mb-4">
-                <SidebarTrigger />
-            </div>
-            {children}
-        </div>
-        </SidebarInset>
-    </SidebarProvider>
-  );
+  useEffect(() => {
+    // getBooks is synchronous, but this prevents hydration mismatches
+    // if it were to become async or rely on client-side state.
+    setBooks(getBooks());
+  }, []);
+  
+  // A key is used here to force a re-render of the sidebar when a new book is added.
+  // This ensures the new book appears in the list.
+  const [sidebarKey, setSidebarKey] = useState(Date.now());
+
+
+  const handleBookUploaded = (newBook: Book) => {
+    // Add the new book to the list held in memory
+    const updatedBooks = [...books, newBook];
+    // This is a bit of a hack, but we need to update the global `books` array
+    // so that getBooks() will return the new book on subsequent navigations.
+    // In a real app, this would be handled by a state management library.
+    (getBooks as any)._books = updatedBooks;
+    
+    setBooks(updatedBooks);
+    setSidebarKey(Date.now()); // Force re-render
+  };
+
+  return <MainLayoutClient key={sidebarKey} books={books} onBookUploaded={handleBookUploaded}>{children}</MainLayoutClient>;
 }

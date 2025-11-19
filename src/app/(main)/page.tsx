@@ -18,7 +18,7 @@ export default function HomePage() {
             Your personal AI-powered reading companion.
           </p>
           <p className="mt-2 text-muted-foreground">
-            Please select a book from the sidebar to start exploring.
+            Please select a book from the sidebar to start exploring or upload your own.
           </p>
         </CardContent>
       </Card>
