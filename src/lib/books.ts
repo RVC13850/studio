@@ -12,19 +12,19 @@ export type Book = {
 export const books: Book[] = [
   {
     slug: 'frankenstein',
-    title: 'Frankenstein',
-    author: 'Mary Shelley',
-    coverImageId: 'frankenstein-cover',
-    chapters: 2, // Simplified for demo
-    description: 'A scientist creates a sapient creature in an unorthodox scientific experiment.',
+    title: 'The Cosmic Acorn',
+    author: 'A.I. Generated',
+    coverImageId: 'cosmic-acorn-cover',
+    chapters: 2,
+    description: 'A hyper-dimensional squirrel and his jam sidekick explore the galaxy.',
   },
   {
     slug: 'pride-and-prejudice',
-    title: 'Pride and Prejudice',
-    author: 'Jane Austen',
-    coverImageId: 'pride-and-prejudice-cover',
-    chapters: 2, // Simplified for demo
-    description: 'The story of Elizabeth Bennet, who deals with issues of manners, upbringing, morality, education, and marriage.',
+    title: 'The Case of the Great Gruyere',
+    author: 'A.I. Generated',
+    coverImageId: 'great-gruyere-cover',
+    chapters: 2,
+    description: 'A hardboiled mouse detective tackles his cheesiest case yet.',
   },
 ];
 

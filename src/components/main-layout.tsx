@@ -11,12 +11,14 @@ import {
   SidebarMenuButton,
   SidebarProvider,
   SidebarTrigger,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { getBooks, type Book } from '@/lib/books';
 import { usePathname } from 'next/navigation';
 import { Logo } from './logo';
-import { Library, Book as BookIcon } from 'lucide-react';
+import { Library, Book as BookIcon, Upload } from 'lucide-react';
+import { Button } from './ui/button';
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const books = getBooks();
@@ -43,6 +45,13 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
+          <SidebarSeparator />
+          <div className="p-2">
+            <Button className="w-full" variant="outline" disabled>
+              <Upload className="mr-2" />
+              Upload Book
+            </Button>
+          </div>
           <SidebarMenu>
             {books.map((book) => (
               <SidebarMenuItem key={book.slug}>

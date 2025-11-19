@@ -57,18 +57,7 @@ const prompt = ai.definePrompt({
   Answer the question based on the book content. 
 
   Question: {{{question}}}
-  `,config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_MEDIUM_AND_ABOVE',
-      },
-    ],
-  },
+  `,
 });
 
 const askTheBookFlow = ai.defineFlow(
