@@ -18,7 +18,14 @@ import { useToast } from '@/hooks/use-toast';
 import { type Book } from '@/lib/books';
 import { useRouter } from 'next/navigation';
 
-export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Book) => void }) {
+function sanitizeSlug(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '');
+}
+
+export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Book, content: string) => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
@@ -35,7 +42,6 @@ export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Bo
       if (selectedFile.type === 'text/plain') {
         setFile(selectedFile);
         if (!title) {
-          // Pre-fill title from filename without extension
           setTitle(selectedFile.name.replace(/\.[^/.]+$/, ""));
         }
         setError(null);
@@ -54,52 +60,48 @@ export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Bo
     setError(null);
     setIsLoading(true);
 
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('title', title);
-    formData.append('author', author);
-
     try {
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target?.result as string;
+        const slug = sanitizeSlug(title);
+        
+        const newBook: Book = {
+          slug: slug,
+          title,
+          author,
+          description: 'A newly uploaded book.',
+          coverImageId: 'new-book-cover',
+          chapters: 0, 
+          isUploaded: true,
+        };
 
-      const result = await response.json();
+        onBookUploaded(newBook, content);
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.error || 'Failed to upload book.');
-      }
+        toast({
+          title: 'Upload Successful',
+          description: `"${title}" has been added to your library.`,
+        });
+        
+        router.push(`/books/${slug}`);
+
+        // Reset form and close dialog
+        setFile(null);
+        setTitle('');
+        setAuthor('');
+        if(fileInputRef.current) fileInputRef.current.value = '';
+        setIsOpen(false);
+        setIsLoading(false);
+      };
       
-      const newBook: Book = {
-        slug: result.slug,
-        title,
-        author,
-        description: 'A newly uploaded book.',
-        coverImageId: 'new-book-cover', // default cover
-        chapters: 0,
-        isUploaded: true,
+      reader.onerror = () => {
+        throw new Error('Failed to read the file.');
       };
 
-      onBookUploaded(newBook);
-
-      toast({
-        title: 'Upload Successful',
-        description: `"${title}" has been added to your library.`,
-      });
-      
-      router.push(`/books/${result.slug}`);
-
-      // Reset form and close dialog
-      setFile(null);
-      setTitle('');
-      setAuthor('');
-      if(fileInputRef.current) fileInputRef.current.value = '';
-      setIsOpen(false);
+      reader.readAsText(file);
 
     } catch (err: any) {
       setError(err.message || 'An unexpected error occurred.');
-    } finally {
       setIsLoading(false);
     }
   };
@@ -108,7 +110,6 @@ export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Bo
     <Dialog open={isOpen} onOpenChange={(open) => {
         setIsOpen(open);
         if (!open) {
-            // Reset state when closing
             setFile(null);
             setTitle('');
             setAuthor('');

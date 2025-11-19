@@ -1,4 +1,4 @@
-import { getBookWithCover } from '@/lib/books';
+import { getBookWithCover, getBookBySlug } from '@/lib/books';
 import { notFound } from 'next/navigation';
 import {
   Card,
@@ -23,15 +23,23 @@ export default async function BookPage({
     notFound();
   }
 
-  const filePath = path.join(process.cwd(), 'books', `${book.slug}.txt`);
   let bookContent = '';
-  try {
-    bookContent = await fs.readFile(filePath, 'utf-8');
-  } catch (error) {
-    console.error('Failed to read book content:', error);
-    // You might want to show an error in the UI
-    bookContent = "This book could not be loaded. Please try again later.";
+  
+  if (book.isUploaded) {
+    // For uploaded books, we need to get content from client-side state.
+    // This component is a Server Component, so we can't access window.
+    // We will handle content loading on the client in BookReader.
+  } else {
+    // For pre-existing books, read from the file system.
+    const filePath = path.join(process.cwd(), 'books', `${book.slug}.txt`);
+    try {
+      bookContent = await fs.readFile(filePath, 'utf-8');
+    } catch (error) {
+      console.error('Failed to read book content:', error);
+      bookContent = "This book could not be loaded. Please try again later.";
+    }
   }
+
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -64,7 +72,7 @@ export default async function BookPage({
         </div>
       </Card>
 
-      <BookReader content={bookContent} />
+      <BookReader content={bookContent} bookSlug={book.slug} isUploaded={!!book.isUploaded} />
     </div>
   );
 }

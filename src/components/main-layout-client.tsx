@@ -5,7 +5,6 @@ import {
   Sidebar,
   SidebarContent,
   SidebarHeader,
-  SidebarInset,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -13,6 +12,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
   SidebarSeparator,
+  SidebarInset,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { type Book } from '@/lib/books';
@@ -29,27 +29,16 @@ export function MainLayoutClient({
 }: {
   children: React.ReactNode;
   books: Book[];
-  onBookUploaded: (book: Book) => void;
+  onBookUploaded: (book: Book, content: string) => void;
   onBookDeleted: (slug: string) => void;
 }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const handleDelete = async (slug: string) => {
-    try {
-      const response = await fetch(`/api/books/${slug}`, {
-        method: 'DELETE',
-      });
-      const result = await response.json();
-      if (!result.success) {
-        throw new Error(result.error || 'Failed to delete book.');
-      }
-      onBookDeleted(slug);
-      if (pathname === `/books/${slug}`) {
-        router.push('/');
-      }
-    } catch (error) {
-      console.error('Failed to delete book:', error);
+  const handleDelete = (slug: string) => {
+    onBookDeleted(slug);
+    if (pathname === `/books/${slug}`) {
+      router.push('/');
     }
   };
 
