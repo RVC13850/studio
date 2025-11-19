@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import {
   Card,
   CardContent,
@@ -26,7 +27,7 @@ function SubmitButton() {
 export function AskTheBookForm({ bookSlug }: { bookSlug: string }) {
   const initialState = { answer: null, error: null };
   const askQuestionWithSlug = handleAskQuestion.bind(null, bookSlug);
-  const [state, formAction] = useFormState(askQuestionWithSlug, initialState);
+  const [state, formAction] = useActionState(askQuestionWithSlug, initialState);
 
   return (
     <Card>
