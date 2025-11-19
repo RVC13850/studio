@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "frankenstein-cover",
+      "description": "The cover of the book Frankenstein.",
+      "imageUrl": "https://images.unsplash.com/photo-1534289907116-888fe70c4806?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxvbGQlMjBib29rfGVufDB8fHx8MTc2MzUyMDMyNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "old book"
+    },
+    {
+      "id": "pride-and-prejudice-cover",
+      "description": "The cover of the book Pride and Prejudice.",
+      "imageUrl": "https://images.unsplash.com/photo-1702174234012-44c5cec643f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2xhc3NpYyUyMG5vdmVsfGVufDB8fHx8MTc2MzQ1NTU2Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "classic novel"
+    }
+  ]
 }
