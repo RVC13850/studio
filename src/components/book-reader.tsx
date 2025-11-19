@@ -1,8 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useHotkeys } from 'react-hotkeys-hook';
 import {
@@ -19,90 +17,78 @@ interface Page {
 }
 
 export function BookReader({ content }: { content: string }) {
-  const [pages, setPages] = useState<Page[]>([]);
+  const [pages, setPages] = useState<Page[]>([{ content: '' }]);
   const [currentPage, setCurrentPage] = useState(0);
   const [isClient, setIsClient] = useState(false);
   const [api, setApi] = useState<CarouselApi>();
 
   const paginatorRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
 
   const paginate = useCallback(() => {
-    if (!paginatorRef.current) return;
+    if (!columnRef.current) return;
 
-    const paginator = paginatorRef.current;
-    const contentContainer = paginator.querySelector('.content-to-paginate');
+    const column = columnRef.current;
+    const contentEl = column.querySelector('.content-to-paginate') as HTMLElement;
+    if (!contentEl) return;
 
-    if (!contentContainer) return;
-    
-    // Reset existing content
-    contentContainer.innerHTML = content;
+    contentEl.innerHTML = content; // Put the full content in
 
-    const availableHeight = paginator.clientHeight - 8; // a little padding
-    const availableWidth = paginator.clientWidth;
+    const columnHeight = column.clientHeight;
+    if (columnHeight === 0) return;
 
     const newPages: Page[] = [];
-    let remainingContent = contentContainer.cloneNode(true) as HTMLElement;
-    
-    while (remainingContent.childNodes.length > 0) {
-      const pageContentContainer = document.createElement('div');
-      pageContentContainer.style.width = `${availableWidth}px`;
-      pageContentContainer.style.height = `${availableHeight}px`;
+    let currentContent = content;
 
-      let currentHeight = 0;
-      const nodesToRemove: ChildNode[] = [];
-      
-      remainingContent.childNodes.forEach((node) => {
-        const tempContainer = pageContentContainer.cloneNode(true) as HTMLElement;
-        tempContainer.appendChild(node.cloneNode(true));
+    while (currentContent.length > 0) {
+        contentEl.innerHTML = currentContent;
+        let low = 0;
+        let high = currentContent.length;
+        let bestFit = 0;
+
+        // Binary search to find the right amount of text for one page
+        while (low <= high) {
+            const mid = Math.floor((low + high) / 2);
+            contentEl.innerHTML = currentContent.substring(0, mid);
+            if (contentEl.scrollHeight > columnHeight) {
+                high = mid - 1;
+            } else {
+                bestFit = mid;
+                low = mid + 1;
+            }
+        }
         
-        // This is a simplification; accurate measurement is complex.
-        // We estimate based on line breaks. A more robust solution might use Range.
-        const nodeText = (node.textContent || '');
-        const lines = (nodeText.match(/\n/g) || []).length + 1;
-        const estimatedHeight = lines * 20; // Assume line height
-
-        if (currentHeight + estimatedHeight <= availableHeight) {
-            pageContentContainer.appendChild(node.cloneNode(true));
-            currentHeight += estimatedHeight;
-            nodesToRemove.push(node);
+        // Try to break at a word boundary
+        let splitIndex = bestFit;
+        if (splitIndex < currentContent.length) {
+            const lastSpace = currentContent.substring(0, splitIndex).lastIndexOf(' ');
+            if (lastSpace > -1 && currentContent.length - splitIndex < 100) { // Don't create tiny last pages
+                 splitIndex = lastSpace;
+            }
         }
-      });
-      
-      if (pageContentContainer.childNodes.length === 0 && remainingContent.childNodes.length > 0) {
-          // Force at least one node to prevent infinite loops on large elements
-          pageContentContainer.appendChild(remainingContent.childNodes[0].cloneNode(true));
-          nodesToRemove.push(remainingContent.childNodes[0]);
-      }
 
-      newPages.push({ content: pageContentContainer.innerHTML });
-      
-      // A new remainingContent without the nodes we just added to a page
-      const nextRemainingContent = document.createElement('div');
-      let foundFirstNode = false;
-       remainingContent.childNodes.forEach(node => {
-        if (!nodesToRemove.includes(node)) {
-            nextRemainingContent.appendChild(node.cloneNode(true));
-        }
-      });
-      remainingContent = nextRemainingContent;
 
-      if (nodesToRemove.length === 0 && remainingContent.childNodes.length > 0) {
-         // Failsafe to prevent infinite loops
-         console.warn("Book pagination stalled. Displaying remaining content on last page.");
-         newPages[newPages.length - 1].content += remainingContent.innerHTML;
-         break;
-      }
+        newPages.push({ content: currentContent.substring(0, splitIndex) });
+        currentContent = currentContent.substring(splitIndex).trim();
     }
 
-    setPages(newPages.length > 0 ? newPages : [{content: content}]);
+    setPages(newPages.length > 0 ? newPages : [{content}]);
+
   }, [content]);
+
 
   useEffect(() => {
     setIsClient(true);
-    paginate();
+    // Initial pagination might run before layout is final.
+    // A timeout helps ensure the dimensions are correct.
+    const timer = setTimeout(paginate, 100);
     window.addEventListener('resize', paginate);
-    return () => window.removeEventListener('resize', paginate);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', paginate);
+    };
   }, [paginate]);
+
 
   useEffect(() => {
     if (!api) return;
@@ -132,8 +118,10 @@ export function BookReader({ content }: { content: string }) {
 
   // Hidden container for pagination measurement
   const Paginator = () => (
-    <div ref={paginatorRef} className="absolute inset-0 opacity-0 pointer-events-none -z-10">
-        <div className="book-content-page content-to-paginate whitespace-pre-wrap"></div>
+     <div ref={paginatorRef} className="absolute top-0 left-0 opacity-0 pointer-events-none -z-10 h-full">
+      <div ref={columnRef} className="book-content-page h-full w-[50vw]">
+        <div className="content-to-paginate whitespace-pre-wrap"></div>
+      </div>
     </div>
   );
 
@@ -150,7 +138,7 @@ export function BookReader({ content }: { content: string }) {
                     'bg-card text-card-foreground shadow-lg h-[80vh] overflow-y-auto relative'
                   )}
                 >
-                  <div className="book-content-page" dangerouslySetInnerHTML={{ __html: page.content }} />
+                  <div className="book-content-page whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: page.content }} />
                 </div>
               </CarouselItem>
             ))}
