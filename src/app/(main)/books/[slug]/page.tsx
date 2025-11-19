@@ -7,11 +7,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { AskTheBookForm } from './components';
 import Image from 'next/image';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { BookReader } from '@/components/book-reader';
 
 export default async function BookPage({
   params,
@@ -31,6 +30,7 @@ export default async function BookPage({
   } catch (error) {
     console.error('Failed to read book content:', error);
     // You might want to show an error in the UI
+    bookContent = "This book could not be loaded. Please try again later.";
   }
 
   return (
@@ -64,26 +64,7 @@ export default async function BookPage({
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1">
-          <AskTheBookForm bookSlug={book.slug} />
-        </div>
-        <div className="lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Book Content</CardTitle>
-              <CardDescription>Read the full text of the book below.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[70vh] rounded-md border p-4">
-                <div className="prose prose-sm max-w-none dark:prose-invert whitespace-pre-wrap">
-                  {bookContent}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      <BookReader content={bookContent} />
     </div>
   );
 }
