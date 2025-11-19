@@ -11,6 +11,18 @@
       "description": "The cover of the book The Case of the Great Gruyere.",
       "imageUrl": "https://images.unsplash.com/photo-1676445353365-fabea429f2ae?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxtb3VzZSUyMGRldGVjdGl2ZXxlbnwwfHx8fDE3NjM1MjEzNjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "mouse detective"
+    },
+    {
+      "id": "azure-abyss-cover",
+      "description": "The cover of the book The Azure Abyss & The Star-Strewn Sea.",
+      "imageUrl": "https://images.unsplash.com/photo-1534790566855-4cb788d389ec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkZWdwJTIwb2NlYW58ZW58MHx8fHwxNzYzNTI1NjYzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "deep ocean"
+    },
+    {
+      "id": "celestial-symphony-cover",
+      "description": "The cover of the book Celestial Symphony.",
+      "imageUrl": "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuZWJ1bGF8ZW58MHx8fHwxNzYzNTI1NzE4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nebula stars"
     }
   ]
 }
