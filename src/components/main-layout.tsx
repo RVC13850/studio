@@ -1,7 +1,7 @@
 'use client';
 
 import { MainLayoutClient } from './main-layout-client';
-import { getBooks, type Book } from '@/lib/books';
+import { getBooks, addBook, deleteBook, type Book } from '@/lib/books';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -14,15 +14,14 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   }, []);
 
   const handleBookUploaded = (newBook: Book) => {
-    const updatedBooks = [...books, newBook];
-    (getBooks as any)._books = updatedBooks;
-    setBooks(updatedBooks);
+    addBook(newBook);
+    setBooks(getBooks());
   };
   
   const handleBookDeleted = (slug: string) => {
-    const updatedBooks = books.filter((book) => book.slug !== slug);
-    (getBooks as any)._books = updatedBooks;
-    setBooks(updatedBooks);
+    deleteBook(slug);
+    setBooks(getBooks());
+    router.refresh();
   };
 
   return <MainLayoutClient books={books} onBookUploaded={handleBookUploaded} onBookDeleted={handleBookDeleted}>{children}</MainLayoutClient>;

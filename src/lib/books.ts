@@ -11,7 +11,7 @@ export type Book = {
 };
 
 // This will be treated as a mutable in-memory store.
-let booksData: Book[] = [
+const initialBooksData: Book[] = [
   {
     slug: 'frankenstein',
     title: 'The Silent Kingdom: A Journey into Marine Biology',
@@ -59,13 +59,28 @@ let booksData: Book[] = [
   }
 ];
 
+// This is a hack to allow mutation for the purpose of this demo app
+// In a real app, you would use a database.
+if (typeof (global as any).booksData === 'undefined') {
+  (global as any).booksData = initialBooksData;
+}
+
+const booksData: Book[] = (global as any).booksData;
+
 export function getBooks(): Book[] {
-  // A bit of a hack to allow mutation for the purpose of this demo app
-  if ((getBooks as any)._books) {
-    return (getBooks as any)._books;
-  }
-  (getBooks as any)._books = booksData;
-  return booksData;
+  return (global as any).booksData;
+}
+
+export function addBook(book: Book) {
+  (global as any).booksData.push(book);
+}
+
+export function deleteBook(slug: string) {
+    const books = getBooks();
+    const bookIndex = books.findIndex((book) => book.slug === slug);
+    if (bookIndex !== -1) {
+        books.splice(bookIndex, 1);
+    }
 }
 
 export function getBookBySlug(slug: string): Book | undefined {
