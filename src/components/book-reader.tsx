@@ -17,128 +17,167 @@ interface Page {
 }
 
 export function BookReader({ content }: { content: string }) {
-  const [pages, setPages] = useState<Page[]>([{ content: '' }]);
+  const [pages, setPages] = useState<Page[]>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [isClient, setIsClient] = useState(false);
   const [api, setApi] = useState<CarouselApi>();
 
   const paginatorRef = useRef<HTMLDivElement>(null);
   const columnRef = useRef<HTMLDivElement>(null);
+  const contentCache = useRef<string>('');
 
   const paginate = useCallback(() => {
-    if (!columnRef.current) return;
+    if (!columnRef.current || !content) return;
 
     const column = columnRef.current;
     const contentEl = column.querySelector('.content-to-paginate') as HTMLElement;
     if (!contentEl) return;
 
-    contentEl.innerHTML = content; // Put the full content in
-
     const columnHeight = column.clientHeight;
-    if (columnHeight === 0) return;
-
-    const newPages: Page[] = [];
-    let currentContent = content;
-
-    while (currentContent.length > 0) {
-        contentEl.innerHTML = currentContent;
-        let low = 0;
-        let high = currentContent.length;
-        let bestFit = 0;
-
-        // Binary search to find the right amount of text for one page
-        while (low <= high) {
-            const mid = Math.floor((low + high) / 2);
-            contentEl.innerHTML = currentContent.substring(0, mid);
-            if (contentEl.scrollHeight > columnHeight) {
-                high = mid - 1;
-            } else {
-                bestFit = mid;
-                low = mid + 1;
-            }
-        }
-        
-        // Try to break at a word boundary
-        let splitIndex = bestFit;
-        if (splitIndex < currentContent.length) {
-            const lastSpace = currentContent.substring(0, splitIndex).lastIndexOf(' ');
-            if (lastSpace > -1 && currentContent.length - splitIndex < 100) { // Don't create tiny last pages
-                 splitIndex = lastSpace;
-            }
-        }
-
-
-        newPages.push({ content: currentContent.substring(0, splitIndex) });
-        currentContent = currentContent.substring(splitIndex).trim();
+    if (columnHeight === 0) {
+      // Retry if dimensions aren't ready
+      setTimeout(paginate, 50);
+      return;
     }
 
-    setPages(newPages.length > 0 ? newPages : [{content}]);
+    const newPages: Page[] = [];
+    let remainingContent = content;
 
+    while (remainingContent.length > 0) {
+      contentEl.textContent = remainingContent;
+      
+      // If content fits on one page, we're done
+      if (contentEl.scrollHeight <= columnHeight) {
+        newPages.push({ content: remainingContent });
+        break;
+      }
+
+      let low = 0;
+      let high = remainingContent.length;
+      let bestFit = 0;
+
+      // Binary search to find maximum content that fits
+      while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        contentEl.textContent = remainingContent.substring(0, mid);
+        
+        if (contentEl.scrollHeight > columnHeight) {
+          high = mid - 1;
+        } else {
+          bestFit = mid;
+          low = mid + 1;
+        }
+      }
+
+      // Break at word boundary for better readability
+      let splitIndex = bestFit;
+      if (splitIndex > 0 && splitIndex < remainingContent.length) {
+        const chunk = remainingContent.substring(0, splitIndex);
+        const lastSpace = chunk.lastIndexOf(' ');
+        const lastNewline = chunk.lastIndexOf('\n');
+        const breakPoint = Math.max(lastSpace, lastNewline);
+        
+        // Only break at word boundary if we're not too far back
+        if (breakPoint > splitIndex * 0.8) {
+          splitIndex = breakPoint + 1;
+        }
+      }
+
+      // Prevent infinite loop with very small pages
+      if (splitIndex === 0) {
+        splitIndex = Math.min(100, remainingContent.length);
+      }
+
+      newPages.push({ content: remainingContent.substring(0, splitIndex) });
+      remainingContent = remainingContent.substring(splitIndex).trim();
+    }
+
+    setPages(newPages.length > 0 ? newPages : [{ content }]);
+    contentCache.current = content;
   }, [content]);
-
 
   useEffect(() => {
     setIsClient(true);
-    // Initial pagination might run before layout is final.
-    // A timeout helps ensure the dimensions are correct.
+  }, []);
+
+  useEffect(() => {
+    if (!isClient) return;
+    
+    // Only repaginate if content actually changed
+    if (contentCache.current === content && pages.length > 0) return;
+
     const timer = setTimeout(paginate, 100);
-    window.addEventListener('resize', paginate);
+    const handleResize = () => {
+      contentCache.current = ''; // Force repagination on resize
+      paginate();
+    };
+
+    window.addEventListener('resize', handleResize);
+    
     return () => {
       clearTimeout(timer);
-      window.removeEventListener('resize', paginate);
+      window.removeEventListener('resize', handleResize);
     };
-  }, [paginate]);
-
+  }, [isClient, content, paginate, pages.length]);
 
   useEffect(() => {
     if (!api) return;
     api.on('select', () => setCurrentPage(api.selectedScrollSnap()));
   }, [api]);
 
-  const numPages = pages.length;
-
-  const handleNextPage = () => {
+  const handleNextPage = useCallback(() => {
     if (api) api.scrollNext();
-  };
+  }, [api]);
 
-  const handlePrevPage = () => {
+  const handlePrevPage = useCallback(() => {
     if (api) api.scrollPrev();
-  };
+  }, [api]);
 
-  useHotkeys('arrow-right', handleNextPage);
-  useHotkeys('arrow-left', handlePrevPage);
+  useHotkeys('right', handleNextPage, [handleNextPage]);
+  useHotkeys('left', handlePrevPage, [handlePrevPage]);
 
-  if (!isClient) {
+  if (!isClient || pages.length === 0) {
     return (
-      <div className="flex justify-center items-center h-96">
-        <p>Loading book...</p>
-      </div>
+      <>
+        {/* Hidden container for pagination measurement - must be in the DOM to measure */}
+        <div ref={paginatorRef} className="fixed top-0 left-[-9999px] w-[50vw] p-8 box-border">
+          <div ref={columnRef} className="h-[calc(80vh-4rem)] overflow-hidden book-content-page !p-0">
+             <div className="content-to-paginate whitespace-pre-wrap" />
+          </div>
+        </div>
+        <div className="flex justify-center items-center h-96">
+          <p>Loading book...</p>
+        </div>
+      </>
     );
   }
 
-  // Hidden container for pagination measurement
-  const Paginator = () => (
-     <div ref={paginatorRef} className="absolute top-0 left-0 opacity-0 pointer-events-none -z-10 h-full">
-      <div ref={columnRef} className="book-content-page h-full w-[50vw]">
-        <div className="content-to-paginate whitespace-pre-wrap"></div>
-      </div>
-    </div>
-  );
+  const numPages = pages.length;
 
   return (
     <>
-      <Paginator />
+      {/* Hidden container for pagination measurement */}
+       <div ref={paginatorRef} className="fixed top-0 left-[-9999px] w-[50vw] p-8 box-border">
+         <div ref={columnRef} className="h-[calc(80vh-4rem)] overflow-hidden book-content-page !p-0">
+           <div className="content-to-paginate whitespace-pre-wrap" />
+         </div>
+       </div>
+
       <div className="w-full book-container">
         <Carousel setApi={setApi} className="w-full">
-          <CarouselContent className='book'>
+          <CarouselContent className="book">
             {pages.map((page, index) => (
-              <CarouselItem key={index} className={cn("basis-full md:basis-1/2 p-0", index > 0 && "md:border-l border-border")}>
-                 <div
-                  className={cn(
-                    'bg-card text-card-foreground shadow-lg h-[80vh] overflow-y-auto relative'
-                  )}
-                >
-                  <div className="book-content-page whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: page.content }} />
+              <CarouselItem 
+                key={index} 
+                className={cn(
+                  "basis-full md:basis-1/2 p-0",
+                  index > 0 && "md:border-l border-border"
+                )}
+              >
+                <div className="bg-card text-card-foreground shadow-lg h-[80vh] overflow-y-auto">
+                  <div className="book-content-page whitespace-pre-wrap p-8">
+                    {page.content}
+                  </div>
                 </div>
               </CarouselItem>
             ))}
