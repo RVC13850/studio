@@ -1,4 +1,4 @@
-import { getBookBySlug, getBookWithCover } from '@/lib/books';
+import { getBookWithCover } from '@/lib/books';
 import { notFound } from 'next/navigation';
 import {
   Card,
@@ -8,15 +8,31 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AskTheBookForm, ChapterSummaries } from './components';
+import { AskTheBookForm } from './components';
 import Image from 'next/image';
-import { MessageCircle, ListCollapse } from 'lucide-react';
+import { MessageCircle, BookOpen } from 'lucide-react';
+import { promises as fs } from 'fs';
+import path from 'path';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
-export default function BookPage({ params }: { params: { slug: string } }) {
+export default async function BookPage({
+  params,
+}: {
+  params: { slug: string };
+}) {
   const book = getBookWithCover(params.slug);
 
   if (!book) {
     notFound();
+  }
+
+  const filePath = path.join(process.cwd(), 'books', `${book.slug}.txt`);
+  let bookContent = '';
+  try {
+    bookContent = await fs.readFile(filePath, 'utf-8');
+  } catch (error) {
+    console.error('Failed to read book content:', error);
+    // You might want to show an error in the UI
   }
 
   return (
@@ -36,8 +52,12 @@ export default function BookPage({ params }: { params: { slug: string } }) {
           </div>
           <div className="md:col-span-2">
             <CardHeader>
-              <CardTitle className="font-headline text-4xl">{book.title}</CardTitle>
-              <CardDescription className="text-lg">{book.author}</CardDescription>
+              <CardTitle className="font-headline text-4xl">
+                {book.title}
+              </CardTitle>
+              <CardDescription className="text-lg">
+                {book.author}
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">{book.description}</p>
@@ -52,16 +72,28 @@ export default function BookPage({ params }: { params: { slug: string } }) {
             <MessageCircle className="mr-2 h-4 w-4" />
             Ask the Book
           </TabsTrigger>
-          <TabsTrigger value="summaries">
-            <ListCollapse className="mr-2 h-4 w-4" />
-            Chapter Summaries
+          <TabsTrigger value="read">
+            <BookOpen className="mr-2 h-4 w-4" />
+            Read Book
           </TabsTrigger>
         </TabsList>
         <TabsContent value="ask" className="mt-6">
           <AskTheBookForm bookSlug={book.slug} />
         </TabsContent>
-        <TabsContent value="summaries" className="mt-6">
-          <ChapterSummaries bookSlug={book.slug} chapters={book.chapters} />
+        <TabsContent value="read" className="mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Book Content</CardTitle>
+              <CardDescription>Read the full text of the book below.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ScrollArea className="h-[60vh] rounded-md border p-4">
+                <div className="prose prose-sm max-w-none dark:prose-invert whitespace-pre-wrap">
+                  {bookContent}
+                </div>
+              </ScrollArea>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>
