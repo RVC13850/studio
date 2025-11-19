@@ -100,7 +100,18 @@ export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Bo
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+        setIsOpen(open);
+        if (!open) {
+            // Reset state when closing
+            setFile(null);
+            setTitle('');
+            setAuthor('');
+            if(fileInputRef.current) fileInputRef.current.value = '';
+            setError(null);
+            setIsLoading(false);
+        }
+    }}>
       <DialogTrigger asChild>
         <Button className="w-full" variant="outline">
           <Upload className="mr-2" />
@@ -155,7 +166,7 @@ export function UploadBookDialog({ onBookUploaded }: { onBookUploaded: (book: Bo
           {error && <p className="text-sm font-medium text-destructive text-center col-span-4">{error}</p>}
         </div>
         <DialogFooter>
-          <Button type="submit" onClick={handleUpload} disabled={isLoading}>
+          <Button type="submit" onClick={handleUpload} disabled={isLoading || !file || !title || !author}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {isLoading ? 'Uploading...' : 'Upload'}
           </Button>

@@ -15,9 +15,10 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
     const title = formData.get('title') as string | null;
+    const author = formData.get('author') as string | null;
 
-    if (!file || !title) {
-      return NextResponse.json({ success: false, error: 'Missing file or title' }, { status: 400 });
+    if (!file || !title || !author) {
+      return NextResponse.json({ success: false, error: 'Missing file, title, or author' }, { status: 400 });
     }
 
     const slug = sanitizeSlug(title);
